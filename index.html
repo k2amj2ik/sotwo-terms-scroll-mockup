@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOTWO 약관 동의 스크롤 강제 — 목업</title>
+<style>
+  :root{
+    --ink:#111214;
+    --ink2:#3a3d42;
+    --muted:#8b9099;
+    --line:#e9ebef;
+    --line2:#f0f1f4;
+    --bg:#eef0f4;
+    --card:#ffffff;
+    --primary:#111214;
+    --primary-soft:#2b2e34;
+    --disabled-bg:#e7e9ee;
+    --disabled-ink:#b3b8c0;
+    --req:#8b9099;
+    --sel:#3d7bff;
+    --ok:#1f9d57;
+    --warn:#e08a1e;
+    --accent:#3d7bff;
+    --panel:#ffffff;
+    --shadow:0 18px 50px rgba(20,25,40,.16);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    background:linear-gradient(160deg,#eef0f4 0%,#e7eaf1 100%);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .stage{
+    max-width:1180px;margin:0 auto;padding:34px 26px 60px;
+    display:flex;gap:40px;align-items:flex-start;justify-content:center;
+  }
+
+  /* ===== 폰 목업 ===== */
+  .phone-col{flex:0 0 auto;position:sticky;top:34px}
+  .phone{
+    width:390px;height:812px;background:#fff;border-radius:46px;
+    box-shadow:var(--shadow), 0 0 0 11px #1b1d22, 0 0 0 13px #303338;
+    position:relative;overflow:hidden;display:flex;flex-direction:column;
+  }
+  .statusbar{
+    height:46px;flex:0 0 46px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 26px 0 30px;font-size:15px;font-weight:600;color:#111;background:#fff;z-index:6;position:relative;
+  }
+  .statusbar .r{display:flex;align-items:center;gap:6px;font-size:13px}
+  .batt{display:inline-flex;align-items:center;gap:3px;background:#3ac06d;color:#fff;font-size:11px;font-weight:700;
+    padding:1px 5px;border-radius:4px}
+  .sig{letter-spacing:1px}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:30px;background:#000;border-radius:0 0 18px 18px;z-index:7}
+
+  .viewport{position:relative;flex:1 1 auto;overflow:hidden;background:#fff}
+
+  /* 기본 약관동의 화면 */
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff}
+  .scr-head{height:50px;flex:0 0 50px;display:flex;align-items:center;justify-content:center;position:relative;
+    font-size:16px;font-weight:600;color:#111}
+  .scr-body{flex:1 1 auto;overflow-y:auto;padding:8px 24px 0}
+  .title{font-size:23px;font-weight:800;line-height:1.34;letter-spacing:-.2px;margin:14px 2px 26px}
+
+  .all-box{
+    border:1.5px solid var(--line);border-radius:14px;padding:17px 16px;display:flex;align-items:center;gap:13px;
+    cursor:pointer;user-select:none;transition:border-color .15s,background .15s;margin-bottom:6px;
+  }
+  .all-box:active{background:#fafbfc}
+  .all-box.on{border-color:var(--primary)}
+  .all-label{font-size:16px;font-weight:700;color:#111}
+
+  .term-list{margin-top:4px}
+  .term{display:flex;align-items:center;gap:13px;padding:16px 6px;cursor:pointer;user-select:none}
+  .term:active{background:#fafbfc;border-radius:10px}
+  .term .lbl{flex:1 1 auto;font-size:15px;color:#4a4e55;font-weight:500}
+  .term .tag{font-size:13px;font-weight:600}
+  .term .tag.req{color:var(--muted)}
+  .term .tag.sel{color:var(--muted)}
+  .chev{color:#c4c8cf;font-size:20px;font-weight:400;padding:2px 2px 2px 6px;line-height:1}
+  .term.declined .lbl{color:#b0b4bb}
+
+  /* 체크 동그라미 */
+  .ck{width:23px;height:23px;border-radius:50%;border:1.6px solid #cdd1d8;flex:0 0 auto;position:relative;transition:all .15s}
+  .ck.big{width:24px;height:24px}
+  .ck.on{background:var(--primary);border-color:var(--primary)}
+  .ck.on::after{content:"";position:absolute;left:7.5px;top:4px;width:5px;height:10px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(43deg)}
+  .ck.dash{border-color:#cdd1d8}
+  .ck.dash::after{content:"";position:absolute;left:5px;top:10px;width:11px;height:2px;background:#cdd1d8;border-radius:2px}
+
+  .scr-foot{flex:0 0 auto;padding:0 0 8px}
+  .foot-hint{text-align:center;font-size:13px;color:var(--muted);padding:12px 0 12px}
+  .foot-hint.ok{color:var(--ok)}
+  .btn-confirm{
+    height:54px;margin:0 0 0;width:100%;border:0;font-size:16px;font-weight:700;color:var(--disabled-ink);
+    background:var(--disabled-bg);cursor:not-allowed;transition:all .15s;letter-spacing:-.2px;
+  }
+  .btn-confirm.on{background:var(--primary);color:#fff;cursor:pointer}
+  .home-ind{height:22px;flex:0 0 22px;display:flex;align-items:center;justify-content:center;background:#fff}
+  .home-ind::after{content:"";width:135px;height:5px;border-radius:5px;background:#111;opacity:.9}
+
+  /* ===== 상세 레이어 (우측 → 좌 슬라이드) ===== */
+  .detail{position:absolute;inset:0;background:#fff;display:flex;flex-direction:column;z-index:20;
+    transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1);will-change:transform}
+  .detail.open{transform:translateX(0)}
+  .d-head{height:50px;flex:0 0 50px;display:flex;align-items:center;position:relative;border-bottom:1px solid var(--line2);padding:0 12px}
+  .d-back{width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#111;cursor:pointer;background:none;border:0}
+  .d-title{position:absolute;left:0;right:0;text-align:center;font-size:15.5px;font-weight:600;color:#111;pointer-events:none;padding:0 54px}
+  .d-title .seq{color:var(--accent);font-weight:700;margin-left:6px;font-size:13.5px}
+
+  .d-body{flex:1 1 auto;overflow-y:auto;padding:20px 20px 26px}
+  .doc{border:1px solid #e4e6ea;border-radius:10px;padding:22px 18px}
+  .doc h1{font-size:21px;font-weight:800;text-align:center;margin:2px 0 4px;line-height:1.35}
+  .doc .sub{text-align:center;color:#8b9099;font-size:13px;margin-bottom:22px}
+  .doc h2{font-size:15.5px;font-weight:700;margin:22px 0 10px}
+  .doc p{font-size:13.5px;line-height:1.72;color:#41454c;margin:9px 0}
+  .doc .art{font-size:13.5px;line-height:1.72;color:#41454c;margin:11px 0}
+  .doc .art b{display:block;color:#222;margin-bottom:2px;font-weight:700}
+  table.info{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px}
+  table.info th,table.info td{border:1px solid #dfe2e6;padding:9px 10px;vertical-align:top;line-height:1.6}
+  table.info th{background:#f7f8fa;width:34%;text-align:left;font-weight:600;color:#333}
+  table.info td b{color:#111}
+  .end-mark{text-align:center;color:#bfc4cc;font-size:12px;margin-top:20px;letter-spacing:2px}
+
+  .d-foot{flex:0 0 auto;display:flex;gap:9px;padding:12px 16px;border-top:1px solid var(--line2);background:#fff}
+  .d-foot button{flex:1 1 0;height:52px;border-radius:12px;border:0;font-size:15.5px;font-weight:700;transition:all .15s;letter-spacing:-.2px}
+  .btn-agree{background:var(--disabled-bg);color:var(--disabled-ink);cursor:not-allowed}
+  .btn-agree.guide{font-size:13.5px;letter-spacing:-.4px;white-space:nowrap}
+  .btn-agree.on{background:var(--primary);color:#fff;cursor:pointer}
+  .btn-decline{background:#fff;color:#5a5e66;border:1.5px solid #d7dae0 !important;cursor:not-allowed;opacity:.55}
+  .btn-decline.on{cursor:pointer;opacity:1;color:#333}
+
+  /* 완료 토스트/오버레이 */
+  .done{position:absolute;inset:0;z-index:40;background:rgba(255,255,255,.97);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:16px;opacity:0;pointer-events:none;transition:opacity .25s;padding:40px}
+  .done.show{opacity:1;pointer-events:auto}
+  .done .done-badge{font-size:12px;font-weight:800;letter-spacing:.4px;color:#8b9099;background:#f0f1f4;
+    padding:6px 14px;border-radius:20px;border:1px dashed #cfd3da}
+  .done .done-msg{font-size:16px;color:#2b2e34;text-align:center;line-height:1.6;font-weight:700;margin:0}
+  .done .go{margin-top:6px;height:50px;padding:0 30px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:#3a3d42;font-size:15px;font-weight:700;cursor:pointer}
+  .done .go:hover{border-color:#c8ccd3;background:#fafbfc}
+
+  /* 개선/현행 뱃지 */
+  .mode-badge{position:absolute;top:8px;right:14px;z-index:8;font-size:11px;font-weight:800;padding:4px 10px;border-radius:20px;letter-spacing:.2px}
+  .mode-badge.improved{background:#e8f5ee;color:#1f9d57}
+  .mode-badge.current{background:#fdeede;color:#c9791a}
+
+  /* ===== 디스크립션 패널 ===== */
+  .desc{flex:1 1 auto;max-width:560px;min-width:340px}
+  .desc h1.dh{font-size:24px;font-weight:800;letter-spacing:-.4px;margin:2px 0 4px;line-height:1.3}
+  .desc .lead{font-size:14px;color:#5c616a;line-height:1.65;margin:0 0 20px}
+  .desc .kicker{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.6px;color:var(--accent);
+    background:#eef3ff;padding:5px 11px;border-radius:20px;margin-bottom:14px}
+
+  .dcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:16px;
+    box-shadow:0 2px 10px rgba(30,40,70,.04)}
+  .dcard h2{font-size:15px;font-weight:800;margin:0 0 12px;display:flex;align-items:center;gap:8px;color:#1a1c20}
+  .dcard h2 .no{width:22px;height:22px;border-radius:7px;background:var(--ink);color:#fff;font-size:12px;font-weight:800;
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .dcard p{font-size:13.5px;line-height:1.7;color:#484c54;margin:8px 0}
+
+  /* 데모 컨트롤 */
+  .ctrl{display:flex;flex-direction:column;gap:12px}
+  .seg{display:flex;background:#eef0f4;border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;height:42px;border:0;border-radius:9px;background:transparent;font-size:13.5px;font-weight:700;color:#71767f;cursor:pointer;transition:all .15s}
+  .seg button.active{background:#fff;color:#111;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+  .seg .sub{display:block;font-size:11px;font-weight:500;color:#9aa0a8;margin-top:1px}
+  .seg button.active .sub{color:#8a8f97}
+  .ctrl-row{display:flex;gap:10px;align-items:center}
+  .reset{height:40px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:#4a4e55;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+  .reset:hover{border-color:#c8ccd3;background:#fafbfc}
+  .hintline{font-size:12.5px;color:#8b9099;line-height:1.5}
+
+  /* Before/After */
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ba .col{border-radius:12px;padding:14px 14px;border:1px solid var(--line)}
+  .ba .col.b{background:#fff8f0;border-color:#f6e4cd}
+  .ba .col.a{background:#f0f9f3;border-color:#cfe9d9}
+  .ba .col h3{font-size:12.5px;font-weight:800;margin:0 0 9px;letter-spacing:.2px}
+  .ba .col.b h3{color:#c9791a}
+  .ba .col.a h3{color:#1f9d57}
+  .ba .col ul{margin:0;padding-left:16px}
+  .ba .col li{font-size:12.5px;line-height:1.65;color:#4a4e55;margin:5px 0}
+
+  /* steps */
+  .steps{counter-reset:s;margin:4px 0 0}
+  .steps li{list-style:none;position:relative;padding:0 0 14px 40px;font-size:13.5px;line-height:1.6;color:#41454c}
+  .steps li:last-child{padding-bottom:0}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:-1px;width:26px;height:26px;
+    border-radius:50%;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .steps li::after{content:"";position:absolute;left:12.5px;top:27px;bottom:2px;width:1.5px;background:var(--line)}
+  .steps li:last-child::after{display:none}
+  .steps li b{color:#111}
+
+  .rulebox{display:flex;gap:11px;padding:12px 13px;border-radius:11px;background:#f7f8fa;margin:9px 0}
+  .rulebox .ic{flex:0 0 auto;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .rulebox.req .ic{background:#eef1f5;color:#5a5e66}
+  .rulebox.sel .ic{background:#eef3ff;color:var(--accent)}
+  .rulebox .tx{font-size:13px;line-height:1.6;color:#41454c}
+  .rulebox .tx b{color:#111}
+
+  .warnbox{border:1px dashed #e8c48c;background:#fdf7ec;border-radius:12px;padding:14px 16px}
+  .warnbox h4{margin:0 0 6px;font-size:13.5px;font-weight:800;color:#b5791a;display:flex;align-items:center;gap:7px}
+  .warnbox p{margin:5px 0;font-size:12.8px;line-height:1.65;color:#6b5a3a}
+
+  /* live state */
+  .live{display:flex;flex-direction:column;gap:8px}
+  .live .row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:#f7f8fa}
+  .live .row .nm{flex:1;font-size:13px;color:#3a3d42;font-weight:600}
+  .live .row .nm small{font-weight:500;color:#a0a5ad;margin-left:5px}
+  .live .st{font-size:12px;font-weight:800;padding:4px 11px;border-radius:20px}
+  .live .st.none{background:#eceef1;color:#8b9099}
+  .live .st.agreed{background:#e5f5ec;color:#1f9d57}
+  .live .st.declined{background:#fdeede;color:#c9791a}
+  .live .final{margin-top:4px;font-size:13px;font-weight:700;text-align:center;padding:10px;border-radius:10px}
+  .live .final.wait{background:#f5f6f8;color:#8b9099}
+  .live .final.go{background:#e5f5ec;color:#1f9d57}
+
+  .meta{font-size:12px;color:#a0a5ad;line-height:1.6;margin-top:8px}
+  .meta a{color:var(--accent);text-decoration:none}
+
+  @media (max-width:980px){
+    .stage{flex-direction:column;align-items:center;gap:26px}
+    .phone-col{position:static}
+    .desc{max-width:420px;width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- ============ 폰 목업 ============ -->
+  <div class="phone-col">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="statusbar">
+        <span>10:28</span>
+        <span class="r"><span class="sig">••••</span> <span>LTE</span> <span class="batt">83</span></span>
+      </div>
+
+      <div class="viewport">
+        <div class="mode-badge improved" id="modeBadge">개선 동작</div>
+
+        <!-- 기본 약관 동의 화면 -->
+        <div class="screen">
+          <div class="scr-head">이용약관 동의</div>
+          <div class="scr-body">
+            <div class="title">SOTWO 서비스<br>이용약관 동의가 필요합니다.</div>
+
+            <div class="all-box" id="allBox" onclick="onAll()">
+              <div class="ck big" id="allCk"></div>
+              <div class="all-label">모든 약관에 동의</div>
+            </div>
+
+            <div class="term-list" id="termList"><!-- JS 렌더 --></div>
+          </div>
+          <div class="scr-foot">
+            <div class="foot-hint" id="footHint">필수 약관에 모두 동의해 주세요.</div>
+            <button class="btn-confirm" id="btnConfirm" onclick="onConfirm()">확인</button>
+          </div>
+          <div class="home-ind"></div>
+        </div>
+
+        <!-- 상세 레이어 -->
+        <div class="detail" id="detail">
+          <div class="d-head">
+            <button class="d-back" onclick="closeDetail(true)">‹</button>
+            <div class="d-title"><span id="dTitle"></span><span class="seq" id="dSeq"></span></div>
+          </div>
+          <div class="d-body" id="dBody"></div>
+          <div class="d-foot" id="dFoot"></div>
+        </div>
+
+        <!-- 완료 오버레이 (목업 안내 — 실제 완료 화면 아님) -->
+        <div class="done" id="done">
+          <div class="done-badge">목업 안내</div>
+          <p class="done-msg">약관이 있는 각 단계에 맞게<br>다음 화면으로 진행됩니다.</p>
+          <button class="go" onclick="resetDemo()">목업 다시 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 디스크립션 패널 ============ -->
+  <div class="desc">
+    <span class="kicker">SOTWO · 약관 동의 UX 개선</span>
+    <h1 class="dh">약관 동의 스크롤 강제 목업</h1>
+    <p class="lead"><b>약관 본문을 끝까지 확인한 뒤에만 동의</b>할 수 있도록 개선합니다. 전체 약관 페이지에 공통 적용합니다.</p>
+
+    <!-- 데모 컨트롤 -->
+    <div class="dcard">
+      <h2><span class="no">▶</span> 데모 조작</h2>
+      <div class="ctrl">
+        <div class="seg" id="modeSeg">
+          <button class="active" data-mode="improved" onclick="setMode('improved')">개선 동작<span class="sub">체크 → 강제 본문 → 스크롤</span></button>
+          <button data-mode="current" onclick="setMode('current')">현행 동작<span class="sub">체크만으로 동의 완료</span></button>
+        </div>
+        <div class="ctrl-row">
+          <button class="reset" onclick="resetDemo()">↺ 처음부터 다시</button>
+          <span class="hintline">약관 항목이나 <b>모든 약관에 동의</b>를 눌러 직접 체험해 보세요.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 현행 vs 개선 -->
+    <div class="dcard">
+      <h2><span class="no">1</span> 무엇이 달라지나</h2>
+      <div class="ba">
+        <div class="col b">
+          <h3>현행</h3>
+          <ul>
+            <li>체크박스만 누르면 <b>본문 확인 없이</b> 즉시 동의</li>
+            <li>상세는 <b>화살표(›)를 눌러야</b> 볼 수 있음(선택)</li>
+            <li>팝업을 열어도 스크롤 없이 동의 가능</li>
+          </ul>
+        </div>
+        <div class="col a">
+          <h3>개선</h3>
+          <ul>
+            <li>체크하면 <b>무조건 본문이 강제로 열림</b></li>
+            <li><b>끝까지 스크롤</b>해야 동의 버튼 활성화</li>
+            <li>동의 후 목록으로 복귀 → 체크 표시</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 동작 순서 -->
+    <div class="dcard">
+      <h2><span class="no">2</span> 동작 순서 (개선)</h2>
+      <ol class="steps">
+        <li><b>약관 항목을 탭</b>하면 상세 본문이 우측→좌로 밀려 들어옵니다.</li>
+        <li>본문을 <b>끝까지 스크롤</b>하면 하단 <b>동의</b> 버튼이 활성화됩니다.</li>
+        <li><b>동의</b>를 누르면 목록으로 돌아오고, 해당 약관이 <b>체크</b>됩니다.</li>
+        <li><b>모든 약관에 동의</b>를 누르면 약관을 <b>하나씩 순차로</b> 스크롤·동의 반복합니다.</li>
+        <li>필수 약관을 모두 동의하면 <b>확인</b> 버튼이 활성화됩니다.</li>
+      </ol>
+    </div>
+
+    <!-- 필수/선택 처리 -->
+    <div class="dcard">
+      <h2><span class="no">3</span> 필수 · 선택 처리</h2>
+      <div class="rulebox req">
+        <div class="ic">필</div>
+        <div class="tx"><b>필수 약관</b> — 끝까지 스크롤 후 <b>동의</b> 버튼만 표시. 동의해야 다음 진행이 가능합니다.</div>
+      </div>
+      <div class="rulebox sel">
+        <div class="ic">선</div>
+        <div class="tx"><b>선택 약관</b>(마케팅 등) — <b>동의 버튼 옆에 「미동의」 버튼</b>이 함께 표시됩니다. <b>「동의」는 끝까지 스크롤</b>해야 활성화되지만, <b>「미동의」는 스크롤 없이 즉시</b> 선택 가능합니다. <b>동의·미동의 모두 목록에는 체크(확인 완료)</b>로 표시되며, 별도의 미동의 표식은 두지 않습니다.</div>
+      </div>
+    </div>
+
+    <!-- 라이브 상태 -->
+    <div class="dcard">
+      <h2><span class="no">4</span> 현재 동의 상태</h2>
+      <div class="live" id="live"></div>
+    </div>
+
+    <!-- 확인 필요 -->
+    <div class="warnbox">
+      <h4>📌 적용 사양 (확정)</h4>
+      <p>· 선택 약관의 <b>「미동의」는 스크롤 없이 즉시</b> 선택 가능. <b>「동의」만 끝까지 스크롤</b> 후 활성화됩니다.</p>
+      <p>· <b>동의·미동의 모두 목록에는 체크</b>(확인 완료)로 표시 — 별도 미동의 표식 없음.</p>
+      <p>· 비활성 상태의 「동의」 버튼에는 <b>"끝까지 확인해 주세요"</b> 안내를 노출합니다.</p>
+      <p>· 목록에서 <b>체크된 약관을 다시 탭하면 체크 해제</b>, 미체크 약관을 탭하면 동일하게 상세 본문이 열립니다.</p>
+      <p>· 약관 본문은 <b>UX 확인용 예시 텍스트</b>입니다. 실제 법무 확정 문안은 개발 반영 단계에서 적용합니다.</p>
+    </div>
+
+    <p class="meta">기준 화면: 회원가입 · 이용약관 동의 (필수 2 + 선택 1) · 전체 약관 페이지 공통 적용<br>약관 동의 UX 개선 목업 · 2026-07-09</p>
+  </div>
+</div>
+
+<script>
+/* ================= 데이터 ================= */
+const TERMS = [
+  {id:1, title:'서비스 이용약관',       required:true },
+  {id:2, title:'개인정보처리방침',       required:true },
+  {id:3, title:'마케팅 정보 수신 동의',  required:false}
+];
+
+const BODIES = {
+1:`<div class="doc">
+  <h1>서비스 이용약관</h1>
+  <div class="sub">SOTWO(소투) 미술품 조각투자 서비스</div>
+  <div class="art"><b>제1조 (목적)</b>이 약관은 ㈜서울옥션블루(이하 "회사")가 제공하는 SOTWO 서비스의 이용과 관련하여 회사와 회원 간의 권리, 의무 및 책임사항, 이용조건 및 절차 등 기본적인 사항을 규정함을 목적으로 합니다.</div>
+  <div class="art"><b>제2조 (정의)</b>① "서비스"란 회사가 미술품을 분할된 소유권 단위로 청약·거래할 수 있도록 제공하는 일체의 서비스를 의미합니다.<br>② "회원"이란 이 약관에 동의하고 회사와 이용계약을 체결한 자를 말합니다.<br>③ "조각"이란 하나의 미술품에 대한 공동 소유권을 균등하게 분할한 단위를 말합니다.</div>
+  <div class="art"><b>제3조 (약관의 게시와 개정)</b>① 회사는 이 약관의 내용을 회원이 쉽게 알 수 있도록 서비스 초기 화면에 게시합니다.<br>② 회사는 관련 법령을 위배하지 않는 범위에서 이 약관을 개정할 수 있으며, 개정 시 적용일자 및 개정사유를 명시하여 최소 7일 전부터 공지합니다.</div>
+  <div class="art"><b>제4조 (서비스의 제공 및 변경)</b>① 회사는 다음 각 호의 서비스를 제공합니다. 1. 미술품 조각 청약 서비스 2. 보유 조각의 양수도 서비스 3. 매각·상환 및 배당 정보 제공 4. 미술 시장 콘텐츠 제공.<br>② 회사는 상당한 이유가 있는 경우 서비스의 내용을 변경할 수 있습니다.</div>
+  <div class="art"><b>제5조 (서비스의 중단)</b>회사는 컴퓨터 등 정보통신설비의 보수점검·교체 및 고장, 통신두절 등의 사유가 발생한 경우 서비스의 제공을 일시적으로 중단할 수 있습니다.</div>
+  <div class="art"><b>제6조 (이용계약의 성립)</b>이용계약은 회원이 되고자 하는 자가 약관 내용에 동의하고 회사가 정한 가입 양식에 따라 회원정보를 기입한 후 가입을 신청하고, 회사가 이를 승낙함으로써 성립합니다.</div>
+  <div class="art"><b>제7조 (회원의 의무)</b>회원은 관계 법령, 이 약관의 규정, 이용안내 및 서비스와 관련하여 공지한 주의사항을 준수하여야 하며, 회사의 업무에 방해되는 행위를 하여서는 안 됩니다.</div>
+  <div class="art"><b>제8조 (책임 제한)</b>회사는 천재지변 또는 이에 준하는 불가항력으로 인하여 서비스를 제공할 수 없는 경우에는 서비스 제공에 관한 책임이 면제됩니다.</div>
+  <div class="art"><b>제9조 (준거법 및 재판관할)</b>이 약관과 관련한 분쟁에 대하여는 대한민국 법을 준거법으로 하며, 관할은 민사소송법에 따릅니다.</div>
+  <div class="end-mark">— 이하 여백 —</div>
+</div>`,
+
+2:`<div class="doc">
+  <h1>개인정보처리방침</h1>
+  <div class="sub">㈜서울옥션블루 · SOTWO</div>
+  <p>㈜서울옥션블루는 「개인정보 보호법」 등 관련 법령을 준수하며, 정보주체의 개인정보를 보호하고 이와 관련한 고충을 신속하게 처리할 수 있도록 다음과 같이 개인정보 처리방침을 수립·공개합니다.</p>
+  <h2>1. 수집하는 개인정보 항목</h2>
+  <table class="info">
+    <tr><th>필수 항목</th><td><b>성명, 생년월일, 휴대폰번호, 이메일, CI/DI(연계정보)</b></td></tr>
+    <tr><th>서비스 이용 시</th><td>계좌번호, 거래내역, 청약·양수도 내역, 접속기록, 기기정보</td></tr>
+  </table>
+  <h2>2. 개인정보의 수집·이용 목적</h2>
+  <p>회원 식별 및 본인확인, 미술품 조각 청약·거래·상환·배당 처리, 금융기관 계좌 연동, 세금(양도·배당소득세) 처리, 고객 문의 대응 및 서비스 개선을 위하여 개인정보를 이용합니다.</p>
+  <h2>3. 개인정보의 보유 및 이용기간</h2>
+  <p>원칙적으로 수집·이용 목적이 달성되면 지체 없이 파기합니다. 다만 관계 법령에 따라 보존할 필요가 있는 경우 해당 기간 동안 보관합니다. (전자금융거래 기록 5년, 소비자 불만·분쟁처리 기록 3년 등)</p>
+  <h2>4. 개인정보의 제3자 제공</h2>
+  <p>회사는 정보주체의 동의, 법률의 특별한 규정 등에 해당하는 경우에만 개인정보를 제3자에게 제공합니다. 증권 계좌 연동 시 해당 증권사에 별도 동의 절차를 거쳐 제공합니다.</p>
+  <h2>5. 정보주체의 권리·의무</h2>
+  <p>정보주체는 언제든지 개인정보 열람·정정·삭제·처리정지를 요구할 수 있으며, 회사는 지체 없이 필요한 조치를 취합니다.</p>
+  <h2>6. 개인정보 보호책임자</h2>
+  <p>개인정보 보호책임자: 정보보호팀 / 문의: privacy@seoulauctionblue.com</p>
+  <div class="end-mark">— 이하 여백 —</div>
+</div>`,
+
+3:`<div class="doc">
+  <h1>마케팅 정보 수신 동의</h1>
+  <div class="sub">선택 항목 · 동의하지 않아도 서비스 이용 가능</div>
+  <h2>1. 수집·이용 목적</h2>
+  <p>신규 작품 공모 및 청약 오픈 안내, 이벤트·프로모션·혜택 정보, 맞춤형 콘텐츠 및 광고성 정보를 제공하기 위하여 개인정보를 이용합니다.</p>
+  <h2>2. 전송 채널</h2>
+  <table class="info">
+    <tr><th>앱 푸시</th><td>작품 오픈·청약 마감 임박·배당 지급 등 알림</td></tr>
+    <tr><th>문자(SMS/알림톡)</th><td>이벤트·혜택·프로모션 안내</td></tr>
+    <tr><th>이메일</th><td>매거진, 시장 리포트, 큐레이션 소식</td></tr>
+  </table>
+  <h2>3. 보유 및 이용기간</h2>
+  <p>동의일로부터 회원 탈퇴 시 또는 동의 철회 시까지 보유·이용합니다.</p>
+  <h2>4. 동의 거부 권리 및 불이익</h2>
+  <p>귀하는 마케팅 정보 수신 동의를 거부할 권리가 있습니다. 본 동의는 <b>선택 사항</b>이므로 동의하지 않아도 회원가입 및 서비스 이용에는 제한이 없습니다. 다만 각종 혜택·이벤트 안내를 받지 못할 수 있습니다.</p>
+  <h2>5. 동의 철회 방법</h2>
+  <p>수신 동의 후에도 [마이페이지 › 설정 › 알림·마케팅 수신 설정]에서 언제든지 철회할 수 있습니다.</p>
+  <div class="end-mark">— 이하 여백 —</div>
+</div>`
+};
+
+/* ================= 상태 ================= */
+let mode = 'improved';            // 'improved' | 'current'
+let state = {};                   // id -> 'none' | 'agreed' | 'declined'
+let sequenceMode = false;         // '모든 약관에 동의' 순차 진행 중
+let curId = null;                 // 현재 상세로 열린 약관
+let scrolledOk = false;
+
+function reset(){
+  state = {}; TERMS.forEach(t=>state[t.id]='none');
+  sequenceMode=false; curId=null; scrolledOk=false;
+}
+reset();
+
+/* ================= 렌더 ================= */
+function termById(id){ return TERMS.find(t=>t.id===id); }
+function isFinal(id){ return state[id]==='agreed' || state[id]==='declined'; }
+function allRequiredAgreed(){ return TERMS.filter(t=>t.required).every(t=>state[t.id]==='agreed'); }
+function allAgreed(){ return TERMS.every(t=>state[t.id]==='agreed'); }
+function isChecked(id){ return state[id]==='agreed' || state[id]==='declined'; } // 동의·미동의 모두 체크 표시
+function allChecked(){ return TERMS.every(t=>isChecked(t.id)); }
+
+function renderTerms(){
+  const list = document.getElementById('termList');
+  list.innerHTML = TERMS.map(t=>{
+    let ck = 'ck';
+    if(isChecked(t.id)) ck+=' on';   // 동의·미동의 모두 체크 표시(별도 미동의 UI 없음)
+    const cls = 'term';
+    const tag = t.required
+      ? '<span class="tag req">(필수)</span>'
+      : '<span class="tag sel">(선택)</span>';
+    return `<div class="${cls}" onclick="onTerm(${t.id},event)">
+        <div class="${ck}"></div>
+        <div class="lbl">${t.title} ${tag}</div>
+        <div class="chev">›</div>
+      </div>`;
+  }).join('');
+
+  // 모든 약관에 동의
+  const allCk = document.getElementById('allCk');
+  const allBox = document.getElementById('allBox');
+  if(allChecked()){ allCk.className='ck big on'; allBox.classList.add('on'); }
+  else { allCk.className='ck big'; allBox.classList.remove('on'); }
+
+  // 확인 버튼 / 힌트
+  const btn = document.getElementById('btnConfirm');
+  const hint = document.getElementById('footHint');
+  if(allRequiredAgreed()){
+    btn.classList.add('on');
+    hint.textContent='모든 필수 약관에 동의했습니다.';
+    hint.classList.add('ok');
+  } else {
+    btn.classList.remove('on');
+    hint.textContent='필수 약관에 모두 동의해 주세요.';
+    hint.classList.remove('ok');
+  }
+  renderLive();
+}
+
+function renderLive(){
+  const box = document.getElementById('live');
+  const label = {none:'미확인', agreed:'동의', declined:'미동의'};
+  let html = TERMS.map(t=>{
+    const st=state[t.id];
+    return `<div class="row">
+      <div class="nm">${t.title}<small>${t.required?'필수':'선택'}</small></div>
+      <div class="st ${st}">${label[st]}</div>
+    </div>`;
+  }).join('');
+  html += allRequiredAgreed()
+    ? `<div class="final go">✓ 확인 버튼 활성화 — 다음 단계 진행 가능</div>`
+    : `<div class="final wait">필수 약관 동의 대기 중</div>`;
+  box.innerHTML = html;
+}
+
+/* ================= 목록 인터랙션 ================= */
+function onTerm(id){
+  if(mode==='current'){
+    // 현행: 체크박스만으로 토글 (본문 확인 불필요)
+    state[id] = (state[id]==='agreed') ? 'none' : 'agreed';
+    renderTerms();
+  } else {
+    // 개선: 이미 체크(동의/미동의)면 해제, 아니면 강제 상세 진입
+    if(isChecked(id)){ state[id]='none'; renderTerms(); }
+    else { openDetail(id); }
+  }
+}
+
+function onAll(){
+  if(mode==='current'){
+    const target = allAgreed() ? 'none' : 'agreed';
+    TERMS.forEach(t=>state[t.id]=target);
+    renderTerms();
+    return;
+  }
+  // 개선: 순차 진행
+  if(allChecked()){ // 이미 다 확인(동의/미동의) → 전체 해제
+    TERMS.forEach(t=>state[t.id]='none');
+    renderTerms();
+    return;
+  }
+  sequenceMode = true;
+  openNextInSequence();
+}
+
+function openNextInSequence(){
+  const next = TERMS.find(t=>state[t.id]==='none'); // 아직 확인 안 한 약관만 순차 진행
+  if(!next){ sequenceMode=false; renderTerms(); return; }
+  openDetail(next.id);
+}
+
+/* ================= 상세 레이어 ================= */
+function openDetail(id){
+  curId = id;
+  const t = termById(id);
+  const gate = (mode==='improved');
+  scrolledOk = !gate; // 현행 모드는 게이팅 없음
+
+  document.getElementById('dTitle').textContent = t.title;
+
+  // 순차 진행 표시
+  const seqEl = document.getElementById('dSeq');
+  if(sequenceMode){
+    const idx = TERMS.findIndex(x=>x.id===id)+1;
+    seqEl.textContent = `${idx}/${TERMS.length}`;
+  } else seqEl.textContent='';
+
+  const body = document.getElementById('dBody');
+  body.innerHTML = BODIES[id];
+  body.scrollTop = 0;
+
+  renderFoot(t, gate);
+
+  document.getElementById('detail').classList.add('open');
+
+  // 스크롤 게이팅
+  body.onscroll = null;
+  if(gate){
+    setTimeout(()=>{
+      // 본문이 짧아 스크롤이 필요 없으면 즉시 활성화
+      if(body.scrollHeight - body.clientHeight <= 6){ markScrolled(t); }
+    },60);
+    body.onscroll = ()=>{
+      if(body.scrollTop + body.clientHeight >= body.scrollHeight - 6){ markScrolled(t); }
+    };
+  }
+}
+
+function markScrolled(t){
+  if(scrolledOk) return;
+  scrolledOk = true;
+  renderFoot(t, true);
+}
+
+function renderFoot(t, gate){
+  const foot = document.getElementById('dFoot');
+  const active = !gate || scrolledOk;
+  const label = active ? '동의' : '끝까지 확인해 주세요';
+  const acls  = 'btn-agree' + (active ? ' on' : ' guide');
+  if(t.required){
+    foot.innerHTML = `<button class="${acls}" onclick="agree()">${label}</button>`;
+  } else {
+    // 선택 약관: 「미동의」는 즉시 가능, 「동의」는 끝까지 스크롤 후 활성화
+    foot.innerHTML =
+      `<button class="btn-decline on" onclick="decline()">미동의</button>
+       <button class="${acls}" onclick="agree()">${label}</button>`;
+  }
+}
+
+function agree(){
+  if(!scrolledOk) return;
+  state[curId]='agreed';
+  finishDetail();
+}
+function decline(){
+  // 선택 약관 미동의는 스크롤 없이 즉시 가능
+  state[curId]='declined';
+  finishDetail();
+}
+function finishDetail(){
+  closeDetail(false);
+  if(sequenceMode){
+    setTimeout(openNextInSequence, 340); // 레이어 닫힘 후 다음 약관
+  }
+  renderTerms();
+}
+
+function closeDetail(byUser){
+  document.getElementById('detail').classList.remove('open');
+  if(byUser) sequenceMode = false; // 사용자가 뒤로가기 → 순차 중단
+  curId=null;
+}
+
+/* ================= 확인 ================= */
+function onConfirm(){
+  if(!allRequiredAgreed()) return;
+  document.getElementById('done').classList.add('show');
+}
+
+/* ================= 모드 / 리셋 ================= */
+function setMode(m){
+  mode=m;
+  document.querySelectorAll('#modeSeg button').forEach(b=>{
+    b.classList.toggle('active', b.dataset.mode===m);
+  });
+  const badge = document.getElementById('modeBadge');
+  if(m==='improved'){ badge.textContent='개선 동작'; badge.className='mode-badge improved'; }
+  else { badge.textContent='현행 동작'; badge.className='mode-badge current'; }
+  resetDemo();
+}
+
+function resetDemo(){
+  reset();
+  document.getElementById('detail').classList.remove('open');
+  document.getElementById('done').classList.remove('show');
+  renderTerms();
+}
+
+/* 초기 렌더 */
+renderTerms();
+</script>
+</body>
+</html>
